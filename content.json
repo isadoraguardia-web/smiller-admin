@@ -1,0 +1,22 @@
+{
+  "inicio": {
+    "titulo": "Bem-vindo ao Time de Customer Experience! 👋",
+    "descricao": "Este é o seu painel de administração para editar todo o conteúdo do onboarding Smiller."
+  },
+  "empresa": {
+    "titulo": "Sobre a Smiller",
+    "descricao": "Somos uma consultoria especializada em Customer Experience e transformação digital."
+  },
+  "processos": {
+    "titulo": "Processos Principais",
+    "descricao": "Conheça os fluxos e processos do time de CX."
+  },
+  "ferramentas": {
+    "titulo": "Ferramentas e Stack",
+    "descricao": "As principais ferramentas que você vai usar no dia a dia."
+  },
+  "termometro": {
+    "titulo": "Termômetro de Clientes",
+    "descricao": "Framework para medir a saúde dos relacionamentos com clientes."
+  }
+}

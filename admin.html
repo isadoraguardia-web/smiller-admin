@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Smiller - Painel de Edição</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #46a0bf;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --gray: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            color: var(--dark);
+        }
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary) 0%, #8fcad8 100%);
+        }
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        .login-box h1 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--gray);
+            border-radius: 6px;
+            font-size: 1em;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #3a8ba3;
+        }
+        .error {
+            color: var(--danger);
+            margin-top: 10px;
+        }
+
+        /* Admin Panel */
+        .admin-container {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .admin-header h1 {
+            color: var(--primary);
+        }
+        .btn-logout {
+            background: var(--danger);
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-logout:hover {
+            background: #c0392b;
+        }
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .tab-btn {
+            padding: 12px;
+            border: 2px solid var(--gray);
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .tab-btn:hover {
+            border-color: var(--primary);
+        }
+        .panel {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .panel.active {
+            display: block;
+        }
+        .panel h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 10px;
+        }
+        .field-group {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 4px solid var(--primary);
+        }
+        .field-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        .field-group textarea,
+        .field-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--gray);
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 0.95em;
+        }
+        .field-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        .field-group textarea:focus,
+        .field-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 30px;
+        }
+        .btn-save {
+            background: var(--success);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-save:hover {
+            background: #229954;
+        }
+        .status {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+        small {
+            color: #999;
+            display: block;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- LOGIN - APENAS EMAIL -->
+    <div class="login-container" id="loginSection">
+        <div class="login-box">
+            <h1>🔐 Admin Smiller</h1>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" required value="isadora.guardia@smiller.com.br">
+                </div>
+                <button type="submit" class="btn btn-primary">Entrar</button>
+                <div class="error" id="loginError"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div class="admin-container" id="adminSection">
+        <div class="admin-header">
+            <h1>📝 Editor de Conteúdo Smiller</h1>
+            <button class="btn-logout" onclick="logout()">🚪 Sair</button>
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <div class="tabs" id="tabsContainer"></div>
+
+        <div id="panelsContainer"></div>
+
+        <div class="actions">
+            <button class="btn-save" onclick="saveAll()">💾 Salvar Tudo</button>
+        </div>
+    </div>
+
+    <script>
+        const ADMIN_EMAIL = 'isadora.guardia@smiller.com.br';
+        const REPO = 'isadoraguardia-web/smiller-admin';
+
+        const TABS = [
+            { id: 'inicio', label: 'Início' },
+            { id: 'empresa', label: 'Empresa' },
+            { id: 'processos', label: 'Processos' },
+            { id: 'ferramentas', label: 'Ferramentas' },
+            { id: 'termometro', label: 'Termometro' }
+        ];
+
+        let contentData = {};
+
+        // LOGIN
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            if (email === ADMIN_EMAIL) {
+                localStorage.setItem('adminLogin', 'true');
+                showAdmin();
+                loadContent();
+            } else {
+                document.getElementById('loginError').textContent = 'Email não autorizado';
+            }
+        });
+
+        function showAdmin() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('adminSection').style.display = 'block';
+        }
+
+        function hideAdmin() {
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('adminSection').style.display = 'none';
+        }
+
+        async function loadContent() {
+            try {
+                const response = await fetch(`https://raw.githubusercontent.com/${REPO}/main/content.json`);
+                if (response.ok) {
+                    contentData = await response.json();
+                } else {
+                    contentData = {};
+                    TABS.forEach(tab => {
+                        contentData[tab.id] = { titulo: '', descricao: '' };
+                    });
+                }
+                renderUI();
+            } catch (error) {
+                showStatus('Erro ao carregar: ' + error.message, 'error');
+            }
+        }
+
+        function renderUI() {
+            const tabsContainer = document.getElementById('tabsContainer');
+            const panelsContainer = document.getElementById('panelsContainer');
+
+            tabsContainer.innerHTML = '';
+            panelsContainer.innerHTML = '';
+
+            TABS.forEach((tab, idx) => {
+                // Tab button
+                const btn = document.createElement('button');
+                btn.className = `tab-btn ${idx === 0 ? 'active' : ''}`;
+                btn.textContent = tab.label;
+                btn.onclick = () => switchTab(tab.id);
+                tabsContainer.appendChild(btn);
+
+                // Panel
+                const panel = document.createElement('div');
+                panel.id = `panel-${tab.id}`;
+                panel.className = `panel ${idx === 0 ? 'active' : ''}`;
+                panel.innerHTML = `<h2>${tab.label}</h2>`;
+
+                const tabData = contentData[tab.id] || {};
+                Object.keys(tabData).forEach(field => {
+                    const value = tabData[field];
+                    const fieldId = `field-${tab.id}-${field}`;
+                    
+                    const isLong = value && value.toString().length > 100;
+                    const inputType = isLong ? 'textarea' : 'input';
+                    const tag = isLong ? `<textarea id="${fieldId}">${value}</textarea>` : `<input type="text" id="${fieldId}" value="${value}">`;
+                    
+                    panel.innerHTML += `
+                        <div class="field-group">
+                            <label for="${fieldId}">${field}</label>
+                            ${tag}
+                        </div>
+                    `;
+                });
+
+                panelsContainer.appendChild(panel);
+            });
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`panel-${tabId}`).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        async function saveAll() {
+            const newData = {};
+            TABS.forEach(tab => {
+                newData[tab.id] = {};
+                Object.keys(contentData[tab.id] || {}).forEach(field => {
+                    const element = document.getElementById(`field-${tab.id}-${field}`);
+                    if (element) {
+                        newData[tab.id][field] = element.value;
+                    }
+                });
+            });
+
+            try {
+                const response = await fetch('/api/saveContent', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: newData })
+                });
+
+                if (response.ok) {
+                    showStatus('✅ Conteúdo salvo com sucesso!', 'success');
+                    contentData = newData;
+                } else {
+                    showStatus('❌ Erro ao salvar', 'error');
+                }
+            } catch (error) {
+                showStatus('❌ ' + error.message, 'error');
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('adminLogin');
+            hideAdmin();
+            document.getElementById('loginForm').reset();
+        }
+
+        function showStatus(msg, type) {
+            const el = document.getElementById('status');
+            el.textContent = msg;
+            el.className = `status ${type}`;
+            setTimeout(() => el.className = 'status', 5000);
+        }
+
+        // Check login on page load
+        if (localStorage.getItem('adminLogin')) {
+            showAdmin();
+            loadContent();
+        }
+    </script>
+</body>
+</html>
